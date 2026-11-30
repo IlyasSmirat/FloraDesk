@@ -3,17 +3,50 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="./css/styles.css">
     <title>FloraDesk</title>
 </head>
 <body>
-    <aside class="sidebar">
-        <h2>FloraDesk</h2>
+    <aside class="sidebar-nav">
+        <img src="./assets/images/Capture d'écran 2026-11-30 144000-Photoroom (1).png">
         <nav>
             <a href="#dashboard">Dashboard</a>
             <a href="#weather">Weather</a>
             <a href="#inventory">Plants</a>
         </nav>
     </aside>
+
+    <section class="dashboard" id="dashboard">
+
+        <div class="dashboard-header">
+            <h1>Dashboard</h1>
+            <p>Welcome to FloraDesk</p>
+        </div>
+
+        <div class="kpi-container">
+
+            <article class="kpi-card">
+                <h3>Total References</h3>
+                <p id="total-references">0</p>
+            </article>
+
+            <article class="kpi-card">
+                <h3>Total Quantity</h3>
+                <p id="total-quantity">0</p>
+            </article>
+
+            <article class="kpi-card">
+                <h3>Inventory Value</h3>
+                <p id="inventory-value">0 DH</p>
+            </article>
+        </div>
+    </section>
+    <main>
+
+<button
+    class="menu-toggle" id="menu-toggle" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">☰
+</button>
+<script src="js/main.js"></script>
+    </main>
 </body>
 </html>
