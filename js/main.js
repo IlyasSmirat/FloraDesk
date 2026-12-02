@@ -46,6 +46,13 @@ function displayPlants(plants) {
         const price = document.createElement("p");
         price.textContent = "Price: " + plant.price + " DH";
 
+        const editButton = document.createElement("button");
+        editButton.textContent = "Edit";
+
+        editButton.addEventListener("click", function () {
+        startEditPlant(plant.id);
+    });
+
         card.append(
             image,
             name,
@@ -53,11 +60,27 @@ function displayPlants(plants) {
             category,
             exposition,
             quantity,
-            price
+            price,
+            editButton
         );
 
         container.appendChild(card);
     });
+}
+
+let editingPlantId = null;
+
+function startEditPlant(id) {
+    const plant = plants.find(plant => plant.id === id);
+
+    nameInput.value = plant.name;
+    categoryInput.value = plant.category;
+    expositionInput.value = plant.exposition;
+    quantityInput.value = plant.quantity;
+    priceInput.value = plant.price;
+    imageInput.value = plant.image || "";
+    editingPlantId = id;
+    form.querySelector("button[type='submit']").textContent = "Modifier la plante";
 }
 
 function updateDashboard(plants) {  
@@ -139,8 +162,7 @@ priceInput.addEventListener("input", function () {
 const nameRegex = /^[a-zA-ZÀ-ÿ\s'-]+$/;
 const quantityRegex = /^\d+$/;
 const priceRegex = /^\d+(\.\d+)?$/;
-const imageRegex = /^https?:\/\/.+\.(jpg|jpeg|png|webp|gif)(\?.*)?$/i;
-
+const imageRegex =  /^https?:\/\/.+/i;
 form.addEventListener("submit", function(event) {
     event.preventDefault();
 
@@ -185,6 +207,24 @@ form.addEventListener("submit", function(event) {
         price: Number(price),
         image: image
     };
+
+    if (editingPlantId !== null) {
+    const plant = plants.find(plant => plant.id === editingPlantId);
+
+    plant.name = name;
+    plant.category = category;
+    plant.exposition = exposition;
+    plant.quantity = Number(quantity);
+    plant.price = Number(price);
+    plant.image = image;
+
+    editingPlantId = null;
+    
+
+    }else{
+
+    }
+
     plants.push(newPlant);
     displayPlants(plants);
     updateDashboard(plants);
