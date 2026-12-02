@@ -337,3 +337,25 @@ nav{
 small{
     color: red;
 }
+
+.critical-stock {
+    background-color: red;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 12px;
+}
+
+.plants-container .critical-stock{
+    display: flex;
+    max-width: 99px;
+    justify-content: center;
+    margin-left: 110px;
+    margin-top: 20px;
+}
+.plants-container button{
+    display: flex;
+    width: 110px;
+    justify-content: center;
+    margin-top: 10px;
+}

@@ -75,7 +75,13 @@ function displayPlants(plants) {
             editButton,
             deleteButton
         );
+        if (plant.quantity <= 5) {
+        const criticalBadge = document.createElement("span");
+        criticalBadge.textContent = "Stock critique";
+        criticalBadge.classList.add("critical-stock");
 
+        card.appendChild(criticalBadge);
+        }
         container.appendChild(card);
     });
 }
