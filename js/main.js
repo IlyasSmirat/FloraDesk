@@ -47,10 +47,21 @@ function displayPlants(plants) {
         price.textContent = "Price: " + plant.price + " DH";
 
         const editButton = document.createElement("button");
-        editButton.textContent = "Edit";
+        editButton.textContent = "Modifier";
 
         editButton.addEventListener("click", function () {
         startEditPlant(plant.id);
+        });
+
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "Supprimer";
+
+        deleteButton.addEventListener("click", function () {
+        if (confirm("Are you sure you want to delete this plant?")) {
+            plants = plants.filter(p => p.id !== plant.id);
+            displayPlants(plants);
+            updateDashboard(plants);
+        }
     });
 
         card.append(
@@ -61,7 +72,8 @@ function displayPlants(plants) {
             exposition,
             quantity,
             price,
-            editButton
+            editButton,
+            deleteButton
         );
 
         container.appendChild(card);
