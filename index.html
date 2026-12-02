@@ -3,17 +3,80 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="./css/styles.css">
     <title>FloraDesk</title>
 </head>
 <body>
-    <aside class="sidebar">
-        <h2>FloraDesk</h2>
+    <aside class="sidebar-nav">
+        <img src="./assets/images/Capture d'écran 2026-11-30 144000-Photoroom (1).png">
         <nav>
             <a href="#dashboard">Dashboard</a>
             <a href="#weather">Weather</a>
             <a href="#inventory">Plants</a>
         </nav>
     </aside>
+    <div id="main-content">
+    <section class="dashboard" id="dashboard">
+
+        <div class="dashboard-header">
+            <h1>Dashboard</h1>
+            <p>Welcome to FloraDesk</p>
+        </div>
+
+        <div class="kpi-container">
+
+            <article class="kpi-card">
+                <h3>Total References</h3>
+                <p id="total-references">0</p>
+            </article>
+
+            <article class="kpi-card">
+                <h3>Total Quantity</h3>
+                <p id="total-quantity">0</p>
+            </article>
+
+            <article class="kpi-card">
+                <h3>Inventory Value</h3>
+                <p id="inventory-value">0 DH</p>
+            </article>
+        </div>
+    </section>
+    <section class="inventory" id="inventory">
+
+<div class="add-plant">
+    <h3>Add New Plant</h3>
+
+    <form id="plant-form">
+
+        <input type="text" id="plant-name" placeholder="Plant name" required>
+        <small id="name-error"></small>
+        <input type="text" id="plant-category" placeholder="Category" required>
+        <small id="category-error"></small>
+        <input type="text" id="plant-exposition" placeholder="Exposition" required>
+        <small id="exposition-error"></small>
+        <input type="number" id="plant-quantity" placeholder="Quantity" required>
+        <small id="quantity-error"></small>
+        <input type="number" id="plant-price" placeholder="Unit price (DH)" required>
+        <small id="price-error"></small>
+        <input type="url" id="plant-image" placeholder="Image URL (optional)">
+        <button type="submit">Ajouter une plante</button>
+        </form>
+        </div>
+
+        <div class="inventory-header">
+            <h2>Plants Inventory</h2>
+        </div>
+        <div id="plants-container" class="plants-container">
+        </div>
+    </div>
+    </section>
+    <div>
+
+<button
+    class="menu-toggle" id="menu-toggle" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">☰
+</button>
+<script type="module" src="./js/data.js"></script>
+<script type="module" src="./js/main.js"></script>
+</div>
 </body>
 </html>
