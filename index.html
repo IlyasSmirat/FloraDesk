@@ -15,7 +15,7 @@
             <a href="#inventory">Plants</a>
         </nav>
     </aside>
-
+    <div id="main-content">
     <section class="dashboard" id="dashboard">
 
         <div class="dashboard-header">
@@ -41,12 +41,42 @@
             </article>
         </div>
     </section>
-    <main>
+    <section class="inventory" id="inventory">
+
+<div class="add-plant">
+    <h3>Add New Plant</h3>
+
+    <form id="plant-form">
+
+        <input type="text" id="plant-name" placeholder="Plant name" required>
+        <small id="name-error"></small>
+        <input type="text" id="plant-category" placeholder="Category" required>
+        <small id="category-error"></small>
+        <input type="text" id="plant-exposition" placeholder="Exposition" required>
+        <small id="exposition-error"></small>
+        <input type="number" id="plant-quantity" placeholder="Quantity" required>
+        <small id="quantity-error"></small>
+        <input type="number" id="plant-price" placeholder="Unit price (DH)" required>
+        <small id="price-error"></small>
+        <input type="url" id="plant-image" placeholder="Image URL (optional)">
+        <button type="submit">Ajouter une plante</button>
+        </form>
+        </div>
+
+        <div class="inventory-header">
+            <h2>Plants Inventory</h2>
+        </div>
+        <div id="plants-container" class="plants-container">
+        </div>
+    </div>
+    </section>
+    <div>
 
 <button
     class="menu-toggle" id="menu-toggle" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">☰
 </button>
-<script src="js/main.js"></script>
-    </main>
+<script type="module" src="./js/data.js"></script>
+<script type="module" src="./js/main.js"></script>
+</div>
 </body>
 </html>
