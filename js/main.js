@@ -26,6 +26,9 @@ const temperature = document.getElementById("temperature");
 const windSpeed = document.getElementById("wind-speed");
 const precipitation = document.getElementById("precipitation");
 const weatherAdvice = document.getElementById("weather-advice");
+const searchInput = document.getElementById("search-input");
+const categoryFilter = document.getElementById("category-filter");
+const sortSelect = document.getElementById("sort-plants");
 
 button.addEventListener("click", function () {
     sidebar.classList.toggle("is-open");
@@ -119,14 +122,84 @@ function startEditPlant(id) {
 }
 
 let plants = [];
+let allPlants = [];
 
 async function initDashboard() {
     plants = await loadPlants();
+    allPlants = [...plants];
+
+    displayCategories();
+
     displayPlants(plants);
     updateDashboard(plants);
 }
 
+function displayCategories() {
+    const categories = [...new Set(allPlants.map(plant => plant.category))];
+
+    categories.forEach(category => {
+        const option = document.createElement("option");
+        option.value = category;
+        option.textContent = category;
+
+        categoryFilter.appendChild(option);
+    });
+}
+
 initDashboard();
+
+categoryFilter.addEventListener("change", function () {
+    const selectedCategory = categoryFilter.value;
+
+    const filteredPlants = allPlants.filter(plant =>
+        selectedCategory === "all" || plant.category === selectedCategory
+    );
+
+    displayPlants(filteredPlants);
+});
+
+sortSelect.addEventListener("change", function () {
+    const sortValue = sortSelect.value;
+
+    const sortedPlants = [...allPlants];
+
+    if (sortValue === "name-asc") {
+        sortedPlants.sort((a, b) => a.name.localeCompare(b.name));
+    }
+
+    if (sortValue === "name-desc") {
+        sortedPlants.sort((a, b) => b.name.localeCompare(a.name));
+    }
+
+    if (sortValue === "price-asc") {
+        sortedPlants.sort((a, b) => a.price - b.price);
+    }
+
+    if (sortValue === "price-desc") {
+        sortedPlants.sort((a, b) => b.price - a.price);
+    }
+
+    if (sortValue === "quantity-asc") {
+    sortedPlants.sort((a, b) => a.quantity - b.quantity);
+    }
+
+    if (sortValue === "quantity-desc") {
+        sortedPlants.sort((a, b) => b.quantity - a.quantity);
+    }
+
+    displayPlants(sortedPlants);
+});
+
+searchInput.addEventListener("input", function () {
+    const searchValue = searchInput.value.toLowerCase().trim();
+
+    const filteredPlants = allPlants.filter(plant =>
+        plant.name.toLowerCase().includes(searchValue) ||
+        (plant.scientificName || "").toLowerCase().includes(searchValue)
+    );
+
+    displayPlants(filteredPlants);
+});
 
 weatherButton.addEventListener("click", async function () {
     const city = cityInput.value.trim();
