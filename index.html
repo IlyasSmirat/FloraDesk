@@ -43,6 +43,35 @@
     </section>
     <section class="inventory" id="inventory">
 
+    <section class="weather" id="weather">
+        <div class="weather-header">
+            <h2>Farm Weather</h2>
+            <p>Check the weather conditions of your nursery</p>
+        </div>
+
+        <div class="weather-search">
+            <input
+                type="text"
+                id="city-input"
+                placeholder="Enter a city (e.g. Agadir)"
+            >
+            <button type="button" id="weather-button">
+                Search
+            </button>
+        </div>
+        <p id="weather-loading"></p>
+        <p id="weather-error"></p>
+
+        <div id="weather-result">
+            <h3 id="weather-city"></h3>
+            <p>Temperature: <span id="temperature">--</span> °C</p>
+            <p>Wind Speed: <span id="wind-speed">--</span> km/h</p>
+            <p>Precipitation: <span id="precipitation">--</span> mm</p>
+            <p id="weather-advice"></p>
+        </div>
+    </section>
+
+
 <div class="add-plant">
     <h3>Add New Plant</h3>
 

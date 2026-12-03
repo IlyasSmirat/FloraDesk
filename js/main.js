@@ -1,4 +1,12 @@
 import { loadPlants } from "./data.js";
+import { updateDashboard } from "./dashbord.js";
+import {
+    nameRegex,
+    quantityRegex,
+    priceRegex,
+    imageRegex
+} from "./validation.js";
+import { getCityCoordinates, getWeather } from "./weather.js";
 
 const button = document.getElementById("menu-toggle");
 const sidebar = document.querySelector(".sidebar-nav");
@@ -9,6 +17,15 @@ const expositionInput = document.getElementById("plant-exposition");
 const quantityInput = document.getElementById("plant-quantity");
 const priceInput = document.getElementById("plant-price");
 const imageInput = document.getElementById("plant-image");
+const cityInput = document.getElementById("city-input");
+const weatherButton = document.getElementById("weather-button");
+const weatherLoading = document.getElementById("weather-loading");
+const weatherError = document.getElementById("weather-error");
+const weatherCity = document.getElementById("weather-city");
+const temperature = document.getElementById("temperature");
+const windSpeed = document.getElementById("wind-speed");
+const precipitation = document.getElementById("precipitation");
+const weatherAdvice = document.getElementById("weather-advice");
 
 button.addEventListener("click", function () {
     sidebar.classList.toggle("is-open");
@@ -101,22 +118,6 @@ function startEditPlant(id) {
     form.querySelector("button[type='submit']").textContent = "Modifier la plante";
 }
 
-function updateDashboard(plants) {  
-    const totalReferences = plants.length;
-
-    const totalQuantity = plants.reduce((total, plant) => {
-        return total + plant.quantity;
-    }, 0);
-
-    const inventoryValue = plants.reduce((total, plant) => {
-        return total + (plant.quantity * plant.price);
-    }, 0);
-
-    document.getElementById("total-references").textContent = totalReferences;
-    document.getElementById("total-quantity").textContent = totalQuantity;
-    document.getElementById("inventory-value").textContent = inventoryValue + " DH";
-}
-
 let plants = [];
 
 async function initDashboard() {
@@ -126,6 +127,39 @@ async function initDashboard() {
 }
 
 initDashboard();
+
+weatherButton.addEventListener("click", async function () {
+    const city = cityInput.value.trim();
+
+    if (city === "") {
+        weatherError.textContent = "Please enter a city";
+        return;
+    }
+    weatherError.textContent = "";
+    weatherLoading.textContent = "Loading weather...";
+
+    try {
+        const cityData = await getCityCoordinates(city);
+        const weatherData = await getWeather(
+            cityData.latitude,
+            cityData.longitude
+        );
+        weatherCity.textContent = cityData.name;
+        temperature.textContent = weatherData.temperature_2m;
+        windSpeed.textContent = weatherData.wind_speed_10m;
+        precipitation.textContent = weatherData.precipitation;
+        if(weatherData.precipitation > 0){
+            weatherAdvice.textContent = "Rain is expected. Reduce watering for your plants.";
+        }else{
+            weatherAdvice.textContent = "No rain detected. Check your plants' soil before watering.";
+        }
+
+    } catch (error) {
+        weatherError.textContent = error.message;
+    } finally {
+        weatherLoading.textContent = "";
+    }
+});
 
 nameInput.addEventListener("input", function () {
     const error = document.getElementById("name-error");
@@ -177,10 +211,6 @@ priceInput.addEventListener("input", function () {
     }
 });
 
-const nameRegex = /^[a-zA-ZÀ-ÿ\s'-]+$/;
-const quantityRegex = /^\d+$/;
-const priceRegex = /^\d+(\.\d+)?$/;
-const imageRegex =  /^https?:\/\/.+/i;
 form.addEventListener("submit", function(event) {
     event.preventDefault();
 
@@ -237,10 +267,6 @@ form.addEventListener("submit", function(event) {
     plant.image = image;
 
     editingPlantId = null;
-    
-
-    }else{
-
     }
 
     plants.push(newPlant);

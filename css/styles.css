@@ -358,4 +358,48 @@ small{
     width: 110px;
     justify-content: center;
     margin-top: 10px;
+    background-color:rgb(161, 92, 36);
+    border: rgb(161, 92, 36);
+    border-radius: 5px;
+    height: 20px;
+    align-items: center;
+}
+
+#weather{
+    margin-bottom: 50px;
+}
+
+.weather-header{
+    margin-bottom: 20px;
+}
+
+#city-input{
+    width: 50vh;
+    height: 30px;
+    border-radius: 2px;
+    border: 1px solid rgb(0, 0, 0);
+    margin-bottom: 5px;
+}
+
+#weather-button{
+    height: 30px;
+    min-width: 110px;
+    background-color: #246b45;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    color: white;
+    cursor: pointer;
+}
+
+#weather-result{
+    display: flex;
+    flex-direction: column;
+    margin-top: 20px;
+}
+
+#weather-result h3{
+    margin-bottom: 5px;
+}
+
+#weather-result p{
+    margin-bottom: 10px;
 }
