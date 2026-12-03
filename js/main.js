@@ -38,6 +38,12 @@ function displayPlants(plants) {
     const container = document.getElementById("plants-container");
 
     container.textContent = "";
+    if(plants.length === 0){
+        const message = document.createElement("p");
+        message.textContent = "No plants found.";
+        container.appendChild(message);
+        return;
+    }
 
     plants.forEach(plant => {
         const card = document.createElement("article");
