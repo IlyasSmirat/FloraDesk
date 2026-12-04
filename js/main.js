@@ -201,7 +201,7 @@ searchInput.addEventListener("input", function () {
 
     const filteredPlants = allPlants.filter(plant =>
         plant.name.toLowerCase().includes(searchValue) ||
-        (plant.scientificName || "").toLowerCase().includes(searchValue)
+        (plant.scientificName).toLowerCase().includes(searchValue)
     );
 
     displayPlants(filteredPlants);
