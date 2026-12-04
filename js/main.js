@@ -1,4 +1,12 @@
 import { loadPlants } from "./data.js";
+import { updateDashboard } from "./dashbord.js";
+import {
+    nameRegex,
+    quantityRegex,
+    priceRegex,
+    imageRegex
+} from "./validation.js";
+import { getCityCoordinates, getWeather } from "./weather.js";
 
 const button = document.getElementById("menu-toggle");
 const sidebar = document.querySelector(".sidebar-nav");
@@ -9,6 +17,18 @@ const expositionInput = document.getElementById("plant-exposition");
 const quantityInput = document.getElementById("plant-quantity");
 const priceInput = document.getElementById("plant-price");
 const imageInput = document.getElementById("plant-image");
+const cityInput = document.getElementById("city-input");
+const weatherButton = document.getElementById("weather-button");
+const weatherLoading = document.getElementById("weather-loading");
+const weatherError = document.getElementById("weather-error");
+const weatherCity = document.getElementById("weather-city");
+const temperature = document.getElementById("temperature");
+const windSpeed = document.getElementById("wind-speed");
+const precipitation = document.getElementById("precipitation");
+const weatherAdvice = document.getElementById("weather-advice");
+const searchInput = document.getElementById("search-input");
+const categoryFilter = document.getElementById("category-filter");
+const sortSelect = document.getElementById("sort-plants");
 
 button.addEventListener("click", function () {
     sidebar.classList.toggle("is-open");
@@ -18,6 +38,12 @@ function displayPlants(plants) {
     const container = document.getElementById("plants-container");
 
     container.textContent = "";
+    if(plants.length === 0){
+        const message = document.createElement("p");
+        message.textContent = "No plants found.";
+        container.appendChild(message);
+        return;
+    }
 
     plants.forEach(plant => {
         const card = document.createElement("article");
@@ -46,6 +72,24 @@ function displayPlants(plants) {
         const price = document.createElement("p");
         price.textContent = "Price: " + plant.price + " DH";
 
+        const editButton = document.createElement("button");
+        editButton.textContent = "Modifier";
+
+        editButton.addEventListener("click", function () {
+        startEditPlant(plant.id);
+        });
+
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "Supprimer";
+
+        deleteButton.addEventListener("click", function () {
+        if (confirm("Are you sure you want to delete this plant?")) {
+            plants = plants.filter(p => p.id !== plant.id);
+            displayPlants(plants);
+            updateDashboard(plants);
+        }
+    });
+
         card.append(
             image,
             name,
@@ -53,38 +97,148 @@ function displayPlants(plants) {
             category,
             exposition,
             quantity,
-            price
+            price,
+            editButton,
+            deleteButton
         );
+        if (plant.quantity <= 5) {
+        const criticalBadge = document.createElement("span");
+        criticalBadge.textContent = "Stock critique";
+        criticalBadge.classList.add("critical-stock");
 
+        card.appendChild(criticalBadge);
+        }
         container.appendChild(card);
     });
 }
 
-function updateDashboard(plants) {  
-    const totalReferences = plants.length;
+let editingPlantId = null;
 
-    const totalQuantity = plants.reduce((total, plant) => {
-        return total + plant.quantity;
-    }, 0);
+function startEditPlant(id) {
+    const plant = plants.find(plant => plant.id === id);
 
-    const inventoryValue = plants.reduce((total, plant) => {
-        return total + (plant.quantity * plant.price);
-    }, 0);
-
-    document.getElementById("total-references").textContent = totalReferences;
-    document.getElementById("total-quantity").textContent = totalQuantity;
-    document.getElementById("inventory-value").textContent = inventoryValue + " DH";
+    nameInput.value = plant.name;
+    categoryInput.value = plant.category;
+    expositionInput.value = plant.exposition;
+    quantityInput.value = plant.quantity;
+    priceInput.value = plant.price;
+    imageInput.value = plant.image || "";
+    editingPlantId = id;
+    form.querySelector("button[type='submit']").textContent = "Modifier la plante";
 }
 
 let plants = [];
+let allPlants = [];
 
 async function initDashboard() {
     plants = await loadPlants();
+    allPlants = [...plants];
+
+    displayCategories();
+
     displayPlants(plants);
     updateDashboard(plants);
 }
 
+function displayCategories() {
+    const categories = [...new Set(allPlants.map(plant => plant.category))];
+
+    categories.forEach(category => {
+        const option = document.createElement("option");
+        option.value = category;
+        option.textContent = category;
+
+        categoryFilter.appendChild(option);
+    });
+}
+
 initDashboard();
+
+categoryFilter.addEventListener("change", function () {
+    const selectedCategory = categoryFilter.value;
+
+    const filteredPlants = allPlants.filter(plant =>
+        selectedCategory === "all" || plant.category === selectedCategory
+    );
+
+    displayPlants(filteredPlants);
+});
+
+sortSelect.addEventListener("change", function () {
+    const sortValue = sortSelect.value;
+
+    const sortedPlants = [...allPlants];
+
+    if (sortValue === "name-asc") {
+        sortedPlants.sort((a, b) => a.name.localeCompare(b.name));
+    }
+
+    if (sortValue === "name-desc") {
+        sortedPlants.sort((a, b) => b.name.localeCompare(a.name));
+    }
+
+    if (sortValue === "price-asc") {
+        sortedPlants.sort((a, b) => a.price - b.price);
+    }
+
+    if (sortValue === "price-desc") {
+        sortedPlants.sort((a, b) => b.price - a.price);
+    }
+
+    if (sortValue === "quantity-asc") {
+    sortedPlants.sort((a, b) => a.quantity - b.quantity);
+    }
+
+    if (sortValue === "quantity-desc") {
+        sortedPlants.sort((a, b) => b.quantity - a.quantity);
+    }
+
+    displayPlants(sortedPlants);
+});
+
+searchInput.addEventListener("input", function () {
+    const searchValue = searchInput.value.toLowerCase().trim();
+
+    const filteredPlants = allPlants.filter(plant =>
+        plant.name.toLowerCase().includes(searchValue) ||
+        (plant.scientificName).toLowerCase().includes(searchValue)
+    );
+
+    displayPlants(filteredPlants);
+});
+
+weatherButton.addEventListener("click", async function () {
+    const city = cityInput.value.trim();
+
+    if (city === "") {
+        weatherError.textContent = "Please enter a city";
+        return;
+    }
+    weatherError.textContent = "";
+    weatherLoading.textContent = "Loading weather...";
+
+    try {
+        const cityData = await getCityCoordinates(city);
+        const weatherData = await getWeather(
+            cityData.latitude,
+            cityData.longitude
+        );
+        weatherCity.textContent = cityData.name;
+        temperature.textContent = weatherData.temperature_2m;
+        windSpeed.textContent = weatherData.wind_speed_10m;
+        precipitation.textContent = weatherData.precipitation;
+        if(weatherData.precipitation > 0){
+            weatherAdvice.textContent = "Rain is expected. Reduce watering for your plants.";
+        }else{
+            weatherAdvice.textContent = "No rain detected. Check your plants' soil before watering.";
+        }
+
+    } catch (error) {
+        weatherError.textContent = error.message;
+    } finally {
+        weatherLoading.textContent = "";
+    }
+});
 
 nameInput.addEventListener("input", function () {
     const error = document.getElementById("name-error");
@@ -136,11 +290,6 @@ priceInput.addEventListener("input", function () {
     }
 });
 
-const nameRegex = /^[a-zA-ZÀ-ÿ\s'-]+$/;
-const quantityRegex = /^\d+$/;
-const priceRegex = /^\d+(\.\d+)?$/;
-const imageRegex = /^https?:\/\/.+\.(jpg|jpeg|png|webp|gif)(\?.*)?$/i;
-
 form.addEventListener("submit", function(event) {
     event.preventDefault();
 
@@ -185,6 +334,20 @@ form.addEventListener("submit", function(event) {
         price: Number(price),
         image: image
     };
+
+    if (editingPlantId !== null) {
+    const plant = plants.find(plant => plant.id === editingPlantId);
+
+    plant.name = name;
+    plant.category = category;
+    plant.exposition = exposition;
+    plant.quantity = Number(quantity);
+    plant.price = Number(price);
+    plant.image = image;
+
+    editingPlantId = null;
+    }
+
     plants.push(newPlant);
     displayPlants(plants);
     updateDashboard(plants);
